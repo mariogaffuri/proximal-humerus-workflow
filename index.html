@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proximal Humerus Fracture Workflow</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #1f2937;
+      --primary-hover: #111827;
+      --secondary: #eef2f7;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --warning-bg: #fff7ed;
+      --warning-border: #fed7aa;
+      --shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 32px 18px 60px;
+    }
+
+    header { margin-bottom: 22px; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: 750;
+      line-height: 1.35;
+      margin: 0 0 12px;
+    }
+
+    .description {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 22px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .choice {
+      min-height: 64px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--secondary);
+      color: var(--text);
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      background: #e5eaf1;
+    }
+
+    .result {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .result.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+    }
+
+    .result h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+
+    .result p {
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .aim {
+      margin-top: 12px !important;
+      font-weight: 750;
+    }
+
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .nav button {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    .back {
+      background: var(--secondary);
+      color: var(--text);
+    }
+
+    .reset {
+      background: var(--primary);
+      color: white;
+    }
+
+    .reset:hover { background: var(--primary-hover); }
+
+    .path {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .path strong { color: var(--text); }
+
+    .disclaimer {
+      margin-top: 18px;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: #7c2d12;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .page { padding: 18px 12px 40px; }
+      .card { padding: 18px; }
+      .choices { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Proximal Humerus Fracture Workflow</h1>
+      <p class="subtitle">
+        Interactive decision tree combining the supplied workflow for patients &lt;65 years and elderly patients ≥65 years.
+      </p>
+    </header>
+
+    <section class="card">
+      <div id="content"></div>
+      <div class="nav" id="nav"></div>
+      <div class="path" id="path"></div>
+    </section>
+
+    <div class="disclaimer">
+      Educational reference only. This app reproduces the supplied flowcharts and does not replace clinical judgment,
+      specialist assessment, imaging review, evidence updates, or local protocols. Please verify ambiguous branches
+      against the original publication before clinical deployment.
+    </div>
+
+    <footer>Proximal humerus fracture treatment decision support — flowchart transcription.</footer>
+  </main>
+
+  <script>
+    const nodes = {
+      // -------------------------
+      // ENTRY
+      // -------------------------
+      start: {
+        question: "Patient age group",
+        description: "Choose the pathway shown in the supplied algorithms.",
+        choices: [
+          { label: "Young / active patient < 65 years", next: "youngFractureType" },
+          { label: "Elderly patient ≥ 65 years", next: "elderlyActive" }
+        ]
+      },
+
+      // -------------------------
+      // GRAPHIC 1: <65 YEARS
+      // -------------------------
+      youngFractureType: {
+        question: "Fracture pattern",
+        description: "Young and active patient with good bone quality (healthy worker <65 years).",
+        choices: [
+          { label: "One-part fracture", next: "youngOnePart" },
+          { label: "2-, 3-, 4-part fracture / fracture-dislocation", next: "youngMultiPart" }
+        ]
+      },
+
+      youngOnePart: {
+        question: "Is there >5 mm displacement of the greater or lesser tuberosity?",
+        choices: [
+          { label: "Yes", next: "result1" },
+          { label: "No", next: "result2" }
+        ]
+      },
+
+      youngMultiPart: {
+        question: "Is the fracture valgus impacted?",
+        choices: [
+          { label: "Yes", next: "result3" },
+          { label: "No", next: "youngReconstruction" }
+        ]
+      },
+
+      youngReconstruction: {
+        question: "Is stable and anatomical reconstruction possible?",
+        choices: [
+          { label: "Yes", next: "result4" },
+          { label: "No", next: "result5" }
+        ]
+      },
+
+      result1: {
+        result: "Nr. 1 — ORIF or arthroscopic RIF",
+        detail: "One-part fracture with >5 mm displacement of the greater or lesser tuberosity.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result2: {
+        result: "Nr. 2 — Nonoperative treatment",
+        detail: "One-part fracture without >5 mm displacement of the greater or lesser tuberosity.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result3: {
+        result: "Nr. 3 — One-third tubular plate ORIF",
+        detail: "Valgus-impacted 2-, 3-, or 4-part fracture / fracture-dislocation.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result4: {
+        result: "Nr. 4 — Locking plate ORIF",
+        detail: "Stable and anatomical reconstruction is possible.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result5: {
+        result: "Nr. 5 — Hemiarthroplasty",
+        detail: "Stable and anatomical reconstruction is not possible.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      // -------------------------
+      // ELDERLY ≥65 YEARS
+      // -------------------------
+      elderlyActive: {
+        question: "Is the patient active and autonomous?",
+        choices: [
+          { label: "Yes (+)", next: "elderlyBoneQuality" },
+          { label: "No (−)", next: "elderlyFxDislocation" }
+        ]
+      },
+
+      elderlyBoneQuality: {
+        question: "Low local bone quality: DTI < 1.4?",
+        choices: [
+          { label: "Yes (+): DTI < 1.4", next: "elderlyFractureType" },
+          { label: "No (−): DTI ≥ 1.4", next: "result6" }
+        ]
+      },
+
+      result6: {
+        result: "Nr. 6.1–6.5 — Follow Graphic 1",
+        detail: "The supplied elderly flowchart directs this branch to Graphic 1. It specifically notes: use RTSA instead of HA in patients >70 years.",
+        aim: "Aim: maximal shoulder function",
+        info: true,
+        continueTo: "youngFractureType",
+        continueLabel: "Continue to Graphic 1"
+      },
+
+      elderlyFractureType: {
+        question: "Fracture pattern",
+        description: "Elderly active/autonomous patient with low local bone quality (DTI <1.4).",
+        choices: [
+          { label: "One-part fracture", next: "result7" },
+          { label: "Two-part fracture", next: "elderlyTwoPartImpaction" },
+          { label: "Three-part fracture", next: "elderlyValgusImpacted" },
+          { label: "Four-part fracture", next: "elderlyValgusImpacted" },
+          { label: "Fracture-dislocation / head-split", next: "result15" }
+        ]
+      },
+
+      elderlyTwoPartImpaction: {
+        question: "Varus / valgus impacted surgical-neck fracture?",
+        choices: [
+          { label: "Yes (+)", next: "result8" },
+          { label: "No (−)", next: "result9" }
+        ]
+      },
+
+      elderlyValgusImpacted: {
+        question: "Is the fracture valgus impacted?",
+        choices: [
+          { label: "Yes (+)", next: "elderlyTuberosityDisplacement" },
+          { label: "No (−)", next: "result14" }
+        ]
+      },
+
+      elderlyTuberosityDisplacement: {
+        question: "Is displacement of GT/LT to the humeral head <1 cm?",
+        description: "GT/LT = greater tuberosity / lesser tuberosity.",
+        choices: [
+          { label: "Yes (+): <1 cm", next: "result10" },
+          { label: "No (−): ≥1 cm", next: "elderlyUnder70" }
+        ]
+      },
+
+      elderlyUnder70: {
+        question: "Is the patient <70 years old?",
+        choices: [
+          { label: "Yes (+)", next: "elderlyAnatomicalReduction" },
+          { label: "No (−): ≥70 years", next: "result11" }
+        ]
+      },
+
+      elderlyAnatomicalReduction: {
+        question: "Is anatomical reduction possible?",
+        choices: [
+          { label: "Yes (+)", next: "result12" },
+          { label: "No (−)", next: "result13" }
+        ]
+      },
+
+      result7: {
+        result: "Nr. 7 — NO (nonoperative)",
+        detail: "One-part fracture in the elderly low-local-bone-quality pathway.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result8: {
+        result: "Nr. 8 — NO (nonoperative)",
+        detail: "Two-part fracture with varus/valgus impacted surgical neck.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result9: {
+        result: "Nr. 9 — LP ORIF",
+        detail: "Two-part fracture without the varus/valgus impacted surgical-neck criterion.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result10: {
+        result: "Nr. 10 — NO (nonoperative)",
+        detail: "Valgus-impacted three-/four-part fracture with <1 cm displacement of GT/LT to the humeral head.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result11: {
+        result: "Nr. 11 — HA (<70 y) / RTSA (>70 y)",
+        detail: "Arthroplasty branch shown after the age decision in the supplied flowchart.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result12: {
+        result: "Nr. 12 — LP ORIF",
+        detail: "Patient <70 years and anatomical reduction is possible.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result13: {
+        result: "Nr. 13 — HA (<70 y) / RTSA (>70 y)",
+        detail: "Anatomical reduction is not possible.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result14: {
+        result: "Nr. 14 — HA (<70 y) / RTSA (>70 y)",
+        detail: "Three-/four-part fracture that is not valgus impacted.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      result15: {
+        result: "Nr. 15 — HA (<70 y) / RTSA (>70 y)",
+        detail: "Fracture-dislocation / head-split in the elderly low-local-bone-quality pathway.",
+        aim: "Aim: maximal shoulder function"
+      },
+
+      // -------------------------
+      // ELDERLY, NOT ACTIVE/AUTONOMOUS
+      // -------------------------
+      elderlyFxDislocation: {
+        question: "Is there a fracture-dislocation (Fx dislocation)?",
+        choices: [
+          { label: "Yes (+)", next: "result17" },
+          { label: "No (−)", next: "elderlyThreeWeekReview" }
+        ]
+      },
+
+      elderlyThreeWeekReview: {
+        question: "At 3 weeks: persistent pain and/or no union rotation?",
+        description: "The source flowchart shows initial nonoperative treatment before this 3-week reassessment.",
+        choices: [
+          { label: "Yes (+)", next: "result17" },
+          { label: "No (−)", next: "result16" }
+        ]
+      },
+
+      result16: {
+        result: "Nr. 16 — NO (nonoperative)",
+        detail: "No fracture-dislocation and no persistent pain / no-union-rotation criterion at 3 weeks.",
+        aim: "Aim: pain relief"
+      },
+
+      result17: {
+        result: "Nr. 17 — HA (hemiarthroplasty)",
+        detail: "Fracture-dislocation is present, or the 3-week reassessment meets the persistent-pain / no-union-rotation criterion.",
+        aim: "Aim: pain relief"
+      }
+    };
+
+    let current = "start";
+    let history = [];
+    let pathLabels = [];
+
+    const content = document.getElementById("content");
+    const nav = document.getElementById("nav");
+    const path = document.getElementById("path");
+
+    function render() {
+      const node = nodes[current];
+      content.innerHTML = "";
+      nav.innerHTML = "";
+
+      if (node.result) {
+        content.innerHTML = `
+          <div class="step-label">Recommendation</div>
+          <div class="result ${node.info ? "info" : ""}">
+            <h2>${node.result}</h2>
+            <p>${node.detail}</p>
+            ${node.aim ? `<p class="aim">${node.aim}</p>` : ""}
+          </div>
+        `;
+
+        if (node.continueTo) {
+          const continueButton = document.createElement("button");
+          continueButton.className = "reset";
+          continueButton.textContent = node.continueLabel || "Continue";
+          continueButton.onclick = () => {
+            history.push(current);
+            pathLabels.push(node.continueLabel || "Continue");
+            current = node.continueTo;
+            render();
+          };
+          nav.appendChild(continueButton);
+        }
+      } else {
+        content.innerHTML = `
+          <div class="step-label">Decision step ${history.length + 1}</div>
+          <div class="question">${node.question}</div>
+          ${node.description ? `<p class="description">${node.description}</p>` : ""}
+          <div class="choices" id="choices"></div>
+        `;
+
+        const choices = document.getElementById("choices");
+        node.choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.className = "choice";
+          btn.textContent = choice.label;
+          btn.onclick = () => choose(choice);
+          choices.appendChild(btn);
+        });
+      }
+
+      if (history.length > 0) {
+        const back = document.createElement("button");
+        back.className = "back";
+        back.textContent = "← Back";
+        back.onclick = goBack;
+        nav.appendChild(back);
+      }
+
+      const reset = document.createElement("button");
+      reset.className = "reset";
+      reset.textContent = "Start over";
+      reset.onclick = resetWorkflow;
+      nav.appendChild(reset);
+
+      renderPath();
+    }
+
+    function choose(choice) {
+      history.push(current);
+      const node = nodes[current];
+      pathLabels.push(`${node.question} → ${choice.label}`);
+      current = choice.next;
+      render();
+    }
+
+    function goBack() {
+      if (!history.length) return;
+      current = history.pop();
+      pathLabels.pop();
+      render();
+    }
+
+    function resetWorkflow() {
+      current = "start";
+      history = [];
+      pathLabels = [];
+      render();
+    }
+
+    function renderPath() {
+      path.innerHTML = pathLabels.length
+        ? `<strong>Path:</strong> ${pathLabels.join(" → ")}`
+        : "<strong>Path:</strong> Start";
+    }
+
+    render();
+  </script>
+</body>
+</html>
